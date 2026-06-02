@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>四人零和計分板（自動平分）</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui; text-align: center; background-color: #f4f7f6; padding: 20px; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .player-row { display: flex; align-items: center; justify-content: space-between; margin: 15px 0; padding: 10px; background: #fafafa; border-radius: 8px; }
+        .player-name { font-weight: bold; width: 80px; text-align: left; }
+        .player-score { font-size: 26px; font-weight: bold; width: 60px; }
+        .positive { color: #28a745; }
+        .negative { color: #dc3545; }
+        .zero { color: #333; }
+        button { background: #007bff; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 16px; cursor: pointer; margin: 3px; transition: 0.2s; }
+        button:hover { background: #0056b3; }
+        .btn-minus { background: #ff4d4f; }
+        .btn-minus:hover { background: #d32f2f; }
+        .sum-box { font-size: 18px; color: green; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>四人零和計分板</h2>
+    <div id="players">
+        <!-- 玩家迴圈產生 -->
+    </div>
+    
+    <div class="sum-box">總計：0</div>
+    <button onclick="resetScores()">重置所有分數</button>
+</div>
+
+<script>
+    let scores = [0, 0, 0, 0];
+    const names = ["玩家 A", "玩家 B", "玩家 C", "玩家 D"];
+
+    function render() {
+        let html = '';
+        for (let i = 0; i < 4; i++) {
+            let scoreClass = 'zero';
+            if (scores[i] > 0) scoreClass = 'positive';
+            if (scores[i] < 0) scoreClass = 'negative';
+
+            // 顯示為正數時強制加上 + 號
+            let displayScore = scores[i] > 0 ? '+' + scores[i] : scores[i];
+
+            html += `
+                <div class="player-row">
+                    <span class="player-name">${names[i]}</span>
+                    <span class="player-score ${scoreClass}">${displayScore}</span>
+                    <div>
+                        <button class="btn-minus" onclick="adjustScore(${i}, -1)">-1</button>
+                        <button onclick="adjustScore(${i}, 1)">+1</button>
+                        <button class="btn-minus" onclick="adjustScore(${i}, -5)">-5</button>
+                        <button onclick="adjustScore(${i}, 5)">+5</button>
+                    </div>
+                </div>
+            `;
+        }
+        document.getElementById('players').innerHTML = html;
+    }
+
+    function adjustScore(playerIndex, amount) {
+        // 改變點擊玩家的分數
+        scores[playerIndex] += amount;
+
+        // 計算點擊玩家的變動量，平均分攤給其他三位玩家
+        // 點擊玩家加分 -> 其餘三人扣分；點擊玩家扣分 -> 其餘三人加分
+        let splitAmount = amount / 3;
+
+        for (let i = 0; i < 4; i++) {
+            if (i !== playerIndex) {
+                scores[i] -= splitAmount;
+            }
+        }
+
+        render();
+    }
+
+    function resetScores() {
+        scores = [0, 0, 0, 0];
+        render();
+    }
+
+    // 初始化載入
+    render();
+</script>
+
+</body>
+</html>
